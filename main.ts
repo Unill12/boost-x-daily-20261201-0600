@@ -14,7 +14,7 @@
 // Outside the grader's container, MAKEFUN_BOT_DIR and MAKEFUN_OUTPUT_DIR stand in for /bot and /output:
 //   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
@@ -27,3 +27,12 @@ try {
   console.error(`POSTS.json could not be copied from ${BOT_DIR}: ${(err as Error).message}`);
   process.exit(1);
 }
+
+// Verify the copy: read it back and confirm it lists the posts this entry hands in.
+const copied = JSON.parse(readFileSync(join(OUTPUT_DIR, 'POSTS.json'), 'utf8'));
+const posts = Array.isArray(copied.posts) ? copied.posts : [];
+if (posts.length === 0) {
+  console.error('POSTS.json lists no posts');
+  process.exit(1);
+}
+console.log(`POSTS.json copied: ${posts.length} post(s) listed.`);
